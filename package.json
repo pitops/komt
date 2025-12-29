@@ -1,0 +1,38 @@
+{
+  "name": "gita",
+  "version": "0.1.0",
+  "description": "AI-powered git commit message generator",
+  "type": "module",
+  "bin": {
+    "gita": "./dist/index.js"
+  },
+  "scripts": {
+    "dev": "bun run src/index.ts",
+    "build": "bun build src/index.ts --outdir dist --target node",
+    "test": "bun test",
+    "compile:macos-arm64": "bun build --compile --target=bun-darwin-arm64 src/index.ts --outfile=dist/gita-macos-arm64",
+    "compile:macos-x64": "bun build --compile --target=bun-darwin-x64 src/index.ts --outfile=dist/gita-macos-x64",
+    "compile:linux": "bun build --compile --target=bun-linux-x64 src/index.ts --outfile=dist/gita-linux-x64",
+    "compile:windows": "bun build --compile --target=bun-windows-x64 src/index.ts --outfile=dist/gita-windows-x64.exe",
+    "compile:all": "bun run compile:macos-arm64 && bun run compile:macos-x64 && bun run compile:linux && bun run compile:windows"
+  },
+  "keywords": ["git", "commit", "ai", "conventional-commits", "cli"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@ai-sdk/anthropic": "^3.0.1",
+    "@ai-sdk/google": "^3.0.1",
+    "@ai-sdk/openai": "^3.0.1",
+    "ai": "^6.0.3",
+    "chalk": "^5.3.0",
+    "commander": "^12.1.0",
+    "execa": "^9.5.2",
+    "ora": "^8.1.1",
+    "prompts": "^2.4.2",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/prompts": "^2.4.9"
+  }
+}
