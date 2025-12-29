@@ -4,13 +4,13 @@ export const commitTypeSchema = z.enum(['feat', 'fix', 'docs', 'style', 'refacto
 
 export const commitMessageSchema = z.object({
   type: commitTypeSchema,
-  scope: z.string().nullable(),
-  title: z.string().max(50),
+  scope: z.union([z.string().min(1), z.null()]),
+  title: z.string().min(1).max(50),
   body: z.string().optional(),
 });
 
 export const commitGroupSchema = commitMessageSchema.extend({
-  files: z.array(z.string()),
+  files: z.array(z.string().min(1)),
 });
 
 export const simpleAnalysisSchema = commitMessageSchema;
