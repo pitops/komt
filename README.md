@@ -69,6 +69,10 @@ komt commit --compose
 
 Komt will analyze your changes and propose multiple commits, grouping related changes together.
 
+**Stashing Behavior:**
+- **With `-a` flag:** All files are committed, no stashing occurs
+- **Without `-a` flag:** Unstaged files are safely stashed before creating commits, then automatically restored afterward. This preserves your work-in-progress while committing only staged changes.
+
 ### Configuration
 
 ```bash
