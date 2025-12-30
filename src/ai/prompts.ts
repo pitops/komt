@@ -15,10 +15,21 @@ Changed files and diffs:
 ${diffsText}
 
 Create a single commit following Conventional Commits format:
-- Type: feat/fix/docs/style/refactor/test/chore
+
+Commit Types:
+- feat: New feature or functionality
+- fix: Bug fix
+- docs: Documentation changes
+- style: Code formatting only (whitespace, semicolons, indentation) - NOT UI/CSS styling
+- refactor: Code restructuring without changing behavior
+- test: Adding or updating tests
+- chore: Build process, dependencies, tooling
+
+Guidelines:
 - Scope: optional, only if changes focus on one area
 - Title: concise description (50 chars max)
 - Body: detailed bullets if complex (multiple changes or 5+ files)
+- UI/CSS styling improvements should use 'feat' or 'fix', NOT 'style'
 
 Return JSON:
 {
@@ -50,11 +61,21 @@ ${diffsText}
 
 Group these changes into logical commits. Each commit should represent one cohesive change or feature.
 
+Commit Types:
+- feat: New feature or functionality
+- fix: Bug fix
+- docs: Documentation changes
+- style: Code formatting only (whitespace, semicolons, indentation) - NOT UI/CSS styling
+- refactor: Code restructuring without changing behavior
+- test: Adding or updating tests
+- chore: Build process, dependencies, tooling
+
 Rules:
 - Smart scope inference (if focused on one area)
 - Detailed body for complex commits (5+ files, architectural changes)
 - Simple title only for simple changes
 - Group related changes together (e.g., feature + tests in same commit if tightly coupled)
+- UI/CSS styling improvements should use 'feat' or 'fix', NOT 'style'
 
 Return JSON object with commits array:
 {

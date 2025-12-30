@@ -133,7 +133,16 @@ Komt generates commits following the [Conventional Commits](https://www.conventi
 [optional body]
 ```
 
-**Types:** feat, fix, docs, style, refactor, test, chore
+**Types:**
+- **feat**: New feature or functionality
+- **fix**: Bug fix
+- **docs**: Documentation changes
+- **style**: Code formatting only (whitespace, semicolons, indentation) - NOT UI/CSS styling
+- **refactor**: Code restructuring without changing behavior
+- **test**: Adding or updating tests
+- **chore**: Build process, dependencies, tooling
+
+**Note:** UI/CSS styling improvements should use `feat` or `fix`, not `style`.
 
 ## Examples
 
