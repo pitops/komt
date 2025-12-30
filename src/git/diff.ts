@@ -25,6 +25,25 @@ export function isSensitiveFile(path: string): boolean {
 
 export async function getDiff(filePath: string, staged: boolean = false): Promise<string> {
   try {
+    // First check if file is tracked by git
+    const { stdout: lsFiles } = await execa('git', ['ls-files', '--', filePath]);
+    const isTracked = lsFiles.trim().length > 0;
+
+    if (!isTracked && !staged) {
+      // For untracked files, show full content as "added"
+      try {
+        const { stdout: status } = await execa('git', ['status', '--porcelain', '--', filePath]);
+        if (status.startsWith('??')) {
+          // Untracked file - show as full addition
+          const { stdout: content } = await execa('git', ['diff', '--no-index', '/dev/null', filePath]);
+          return content;
+        }
+      } catch {
+        // Fallback: just return empty if we can't get the diff
+        return '';
+      }
+    }
+
     const args = ['diff'];
     if (staged) {
       args.push('--cached');
