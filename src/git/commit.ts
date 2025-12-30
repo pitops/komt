@@ -38,3 +38,11 @@ export async function stageAllChanges(): Promise<void> {
     throw new Error(`Failed to stage all changes: ${error}`);
   }
 }
+
+export async function unstageAllFiles(): Promise<void> {
+  try {
+    await execa('git', ['reset', 'HEAD']);
+  } catch (error) {
+    throw new Error(`Failed to unstage files: ${error}`);
+  }
+}

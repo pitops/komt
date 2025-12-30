@@ -3,7 +3,7 @@ import prompts from 'prompts';
 import { Command } from 'commander';
 import { getGitStatus, checkGitState } from '../git/status.js';
 import { collectDiffs } from '../git/diff.js';
-import { stageFiles, createCommit, stageAllChanges } from '../git/commit.js';
+import { stageFiles, createCommit, stageAllChanges, unstageAllFiles } from '../git/commit.js';
 import { readConfig, configExists } from '../config/manager.js';
 import { runFirstTimeSetup } from '../config/setup.js';
 import { orchestrateSimpleMode, orchestrateComposeMode } from '../grouping/analyzer.js';
@@ -47,12 +47,7 @@ async function runCommit(options: {
       process.exit(1);
     }
 
-    // Stage all if requested
-    if (options.all) {
-      await stageAllChanges();
-    }
-
-    // Get git status
+    // Get git status first
     const status = await getGitStatus();
     const gitState = checkGitState(status);
 
@@ -62,24 +57,57 @@ async function runCommit(options: {
       return;
     }
 
-    if (gitState === 'has-changes') {
-      console.log(chalk.yellow('No staged changes. Use -a to stage all changes, or stage files manually.'));
-      return;
-    }
+    // In compose mode with -a flag, collect all changes but don't stage yet
+    // In other modes, stage everything if -a flag is used
+    if (options.compose && options.all) {
+      // Compose mode: collect all files but don't stage yet
+      const allFiles = [...status.staged, ...status.unstaged, ...status.untracked];
+      const diffs = await collectDiffs(allFiles, false);
 
-    // Collect diffs for staged files
-    const diffs = await collectDiffs(status.staged, true);
+      if (diffs.length === 0) {
+        console.log(chalk.yellow('No analyzable changes found'));
+        return;
+      }
 
-    if (diffs.length === 0) {
-      console.log(chalk.yellow('No analyzable changes found (binary files or sensitive files were excluded)'));
-      return;
-    }
-
-    // Run appropriate mode
-    if (options.compose) {
       await runComposeMode(diffs, config, options);
     } else {
-      await runSimpleMode(diffs, config, options);
+      // Simple mode or compose without -a: use normal flow
+      if (options.all) {
+        await stageAllChanges();
+        // Re-get status after staging
+        const newStatus = await getGitStatus();
+        const diffs = await collectDiffs(newStatus.staged, true);
+
+        if (diffs.length === 0) {
+          console.log(chalk.yellow('No analyzable changes found'));
+          return;
+        }
+
+        if (options.compose) {
+          await runComposeMode(diffs, config, options);
+        } else {
+          await runSimpleMode(diffs, config, options);
+        }
+      } else {
+        // No -a flag: require staged files
+        if (gitState === 'has-changes') {
+          console.log(chalk.yellow('No staged changes. Use -a to stage all changes, or stage files manually.'));
+          return;
+        }
+
+        const diffs = await collectDiffs(status.staged, true);
+
+        if (diffs.length === 0) {
+          console.log(chalk.yellow('No analyzable changes found'));
+          return;
+        }
+
+        if (options.compose) {
+          await runComposeMode(diffs, config, options);
+        } else {
+          await runSimpleMode(diffs, config, options);
+        }
+      }
     }
   } catch (error) {
     console.log(chalk.red(`\nError: ${error instanceof Error ? error.message : String(error)}`));
@@ -188,7 +216,8 @@ async function runComposeMode(
         }
       }
 
-      // Stage files for this commit
+      // Unstage all files first, then stage only this commit's files
+      await unstageAllFiles();
       await stageFiles(commit.files);
 
       // Create commit
