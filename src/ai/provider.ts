@@ -1,7 +1,7 @@
 import { generateObject } from 'ai';
-import { anthropic } from '@ai-sdk/anthropic';
-import { openai } from '@ai-sdk/openai';
-import { google } from '@ai-sdk/google';
+import { createAnthropic } from '@ai-sdk/anthropic';
+import { createOpenAI } from '@ai-sdk/openai';
+import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import type { Config, AIProvider } from '../types/index.js';
 import type { CommitMessage, CommitGroup } from '../types/ai.js';
 import type { FileDiff } from '../types/git.js';
@@ -25,11 +25,14 @@ function getModel(provider: AIProvider, config: Config) {
 
   switch (provider) {
     case 'claude':
-      return anthropic(model, { apiKey });
+      const anthropic = createAnthropic({ apiKey });
+      return anthropic(model);
     case 'openai':
-      return openai(model, { apiKey });
+      const openai = createOpenAI({ apiKey });
+      return openai(model);
     case 'gemini':
-      return google(model, { apiKey });
+      const google = createGoogleGenerativeAI({ apiKey });
+      return google(model);
   }
 
   // TypeScript will error here if a provider case is missing
