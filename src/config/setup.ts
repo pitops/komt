@@ -10,7 +10,7 @@ const MODEL_DEFAULTS: Record<AIProvider, string> = {
 };
 
 export async function runFirstTimeSetup(): Promise<Config> {
-  console.log(chalk.blue.bold('\n🎉 Welcome to gita!\n'));
+  console.log(chalk.blue.bold('\n🎉 Welcome to komt!\n'));
   console.log(chalk.dim('Let\'s set up your AI provider for generating commit messages.\n'));
 
   // Provider selection
@@ -71,13 +71,13 @@ export async function runFirstTimeSetup(): Promise<Config> {
 
   // Display success
   console.log(chalk.green('\n✓ Configuration saved successfully!'));
-  console.log(chalk.dim(`Config location: ~/.gita/config.json\n`));
+  console.log(chalk.dim(`Config location: ~/.komt/config.json\n`));
   console.log(chalk.blue('Testing connection...\n'));
 
   // Test connection
   await testConnection(config);
 
-  console.log(chalk.green('\n✓ Setup complete! You can now use gita to generate commit messages.\n'));
+  console.log(chalk.green('\n✓ Setup complete! You can now use komt to generate commit messages.\n'));
 
   return config;
 }

@@ -7,7 +7,7 @@ import { createConfigCommand } from './commands/config.js';
 const program = new Command();
 
 program
-  .name('gita')
+  .name('komt')
   .description('AI-powered git commit message generator')
   .version('0.1.0');
 

@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync, chmodSync } from 'f
 import type { Config, AIProvider } from '../types/index.js';
 
 export function getConfigDir(): string {
-  return join(homedir(), '.gita');
+  return join(homedir(), '.komt');
 }
 
 export function getConfigPath(): string {
@@ -46,9 +46,9 @@ export function writeConfig(config: Config): void {
 export function getAPIKey(provider: AIProvider, config: Config): string | null {
   // Check environment variables first
   const envVars: Record<AIProvider, string[]> = {
-    claude: ['GITA_CLAUDE_API_KEY', 'GITA_API_KEY'],
-    openai: ['GITA_OPENAI_API_KEY', 'GITA_API_KEY'],
-    gemini: ['GITA_GEMINI_API_KEY', 'GITA_API_KEY'],
+    claude: ['KOMT_CLAUDE_API_KEY', 'KOMT_API_KEY'],
+    openai: ['KOMT_OPENAI_API_KEY', 'KOMT_API_KEY'],
+    gemini: ['KOMT_GEMINI_API_KEY', 'KOMT_API_KEY'],
   };
 
   for (const envVar of envVars[provider]) {
@@ -61,7 +61,7 @@ export function getAPIKey(provider: AIProvider, config: Config): string | null {
 }
 
 export function getProviderFromEnv(): AIProvider | null {
-  const provider = process.env.GITA_PROVIDER;
+  const provider = process.env.KOMT_PROVIDER;
   if (provider && ['claude', 'openai', 'gemini'].includes(provider)) {
     return provider as AIProvider;
   }

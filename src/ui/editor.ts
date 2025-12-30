@@ -10,7 +10,7 @@ export async function openEditor(commit: CommitMessage, files: string[]): Promis
   const message = formatCommitMessage(commit);
 
   // Create temp file
-  const tempFile = join(tmpdir(), `gita-commit-${Date.now()}.txt`);
+  const tempFile = join(tmpdir(), `komt-commit-${Date.now()}.txt`);
 
   // Write commit message with commented file list
   const content = [

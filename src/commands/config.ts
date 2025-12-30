@@ -7,7 +7,7 @@ import type { AIProvider, Config } from '../types/index.js';
 
 export function createConfigCommand(): Command {
   const cmd = new Command('config');
-  cmd.description('Manage gita configuration');
+  cmd.description('Manage komt configuration');
 
   cmd.option('--show', 'Display current configuration');
   cmd.option('--set <key=value>', 'Set a configuration value');
@@ -31,7 +31,7 @@ export function createConfigCommand(): Command {
 
 async function showConfig(): Promise<void> {
   if (!configExists()) {
-    console.log(chalk.yellow('No configuration found. Run \'gita config\' to set up.'));
+    console.log(chalk.yellow('No configuration found. Run \'komt config\' to set up.'));
     return;
   }
 
@@ -84,7 +84,7 @@ async function setConfig(setting: string): Promise<void> {
 async function testConfig(): Promise<void> {
   const config = readConfig();
   if (!config) {
-    console.log(chalk.red('No configuration found. Run \'gita config\' first.'));
+    console.log(chalk.red('No configuration found. Run \'komt config\' first.'));
     return;
   }
 

@@ -1,19 +1,19 @@
 {
-  "name": "gita",
+  "name": "komt",
   "version": "0.1.0",
   "description": "AI-powered git commit message generator",
   "type": "module",
   "bin": {
-    "gita": "./dist/index.js"
+    "komt": "./dist/index.js"
   },
   "scripts": {
     "dev": "bun run src/index.ts",
     "build": "bun build src/index.ts --outdir dist --target node",
     "test": "bun test",
-    "compile:macos-arm64": "bun build --compile --target=bun-darwin-arm64 src/index.ts --outfile=dist/gita-macos-arm64",
-    "compile:macos-x64": "bun build --compile --target=bun-darwin-x64 src/index.ts --outfile=dist/gita-macos-x64",
-    "compile:linux": "bun build --compile --target=bun-linux-x64 src/index.ts --outfile=dist/gita-linux-x64",
-    "compile:windows": "bun build --compile --target=bun-windows-x64 src/index.ts --outfile=dist/gita-windows-x64.exe",
+    "compile:macos-arm64": "bun build --compile --target=bun-darwin-arm64 src/index.ts --outfile=dist/komt-macos-arm64",
+    "compile:macos-x64": "bun build --compile --target=bun-darwin-x64 src/index.ts --outfile=dist/komt-macos-x64",
+    "compile:linux": "bun build --compile --target=bun-linux-x64 src/index.ts --outfile=dist/komt-linux-x64",
+    "compile:windows": "bun build --compile --target=bun-windows-x64 src/index.ts --outfile=dist/komt-windows-x64.exe",
     "compile:all": "bun run compile:macos-arm64 && bun run compile:macos-x64 && bun run compile:linux && bun run compile:windows"
   },
   "preferGlobal": true,

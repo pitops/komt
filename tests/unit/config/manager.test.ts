@@ -4,13 +4,13 @@ import { homedir } from 'os';
 import { join } from 'path';
 
 describe('Config Manager', () => {
-  test('getConfigDir returns ~/.gita', () => {
+  test('getConfigDir returns ~/.komt', () => {
     const dir = getConfigDir();
-    expect(dir).toBe(join(homedir(), '.gita'));
+    expect(dir).toBe(join(homedir(), '.komt'));
   });
 
-  test('getConfigPath returns ~/.gita/config.json', () => {
+  test('getConfigPath returns ~/.komt/config.json', () => {
     const path = getConfigPath();
-    expect(path).toBe(join(homedir(), '.gita', 'config.json'));
+    expect(path).toBe(join(homedir(), '.komt', 'config.json'));
   });
 });

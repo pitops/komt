@@ -1,8 +1,8 @@
-# Gita - AI-Powered Git Commit Tool
+# Komt - AI-Powered Git Commit Tool
 
 > Generate conventional commit messages using AI
 
-Gita analyzes your git changes and automatically creates well-formatted conventional commit messages using AI (Claude, OpenAI, or Gemini).
+Komt analyzes your git changes and automatically creates well-formatted conventional commit messages using AI (Claude, OpenAI, or Gemini).
 
 ## Features
 
@@ -18,10 +18,10 @@ Gita analyzes your git changes and automatically creates well-formatted conventi
 
 ```bash
 # Using bun
-bun install -g gita
+bun install -g komt
 
 # Using npm
-npm install -g gita
+npm install -g komt
 ```
 
 ## Quick Start
@@ -29,7 +29,7 @@ npm install -g gita
 1. **Initial Setup**
 
 ```bash
-gita config
+komt config
 ```
 
 Follow the prompts to configure your AI provider and API key.
@@ -41,7 +41,7 @@ Follow the prompts to configure your AI provider and API key.
 git add .
 
 # Generate and create commit
-gita commit
+komt commit
 ```
 
 ## Usage
@@ -51,7 +51,7 @@ gita commit
 Generates a single commit message for all staged changes:
 
 ```bash
-gita commit
+komt commit
 ```
 
 Options:
@@ -64,30 +64,30 @@ Options:
 Intelligently groups changes into multiple logical commits:
 
 ```bash
-gita commit --compose
+komt commit --compose
 ```
 
-Gita will analyze your changes and propose multiple commits, grouping related changes together.
+Komt will analyze your changes and propose multiple commits, grouping related changes together.
 
 ### Configuration
 
 ```bash
 # Interactive configuration
-gita config
+komt config
 
 # Show current configuration
-gita config --show
+komt config --show
 
 # Change provider
-gita config --set provider=claude
+komt config --set provider=claude
 
 # Test API connection
-gita config --test
+komt config --test
 ```
 
 ## Configuration File
 
-Configuration is stored at `~/.gita/config.json`:
+Configuration is stored at `~/.komt/config.json`:
 
 ```json
 {
@@ -113,15 +113,15 @@ Configuration is stored at `~/.gita/config.json`:
 
 Override configuration with environment variables:
 
-- `GITA_PROVIDER` - Provider name (claude/openai/gemini)
-- `GITA_API_KEY` - Generic API key
-- `GITA_CLAUDE_API_KEY` - Claude-specific key
-- `GITA_OPENAI_API_KEY` - OpenAI-specific key
-- `GITA_GEMINI_API_KEY` - Gemini-specific key
+- `KOMT_PROVIDER` - Provider name (claude/openai/gemini)
+- `KOMT_API_KEY` - Generic API key
+- `KOMT_CLAUDE_API_KEY` - Claude-specific key
+- `KOMT_OPENAI_API_KEY` - OpenAI-specific key
+- `KOMT_GEMINI_API_KEY` - Gemini-specific key
 
 ## Conventional Commits
 
-Gita generates commits following the [Conventional Commits](https://www.conventionalcommits.org/) specification:
+Komt generates commits following the [Conventional Commits](https://www.conventionalcommits.org/) specification:
 
 ```
 <type>(<scope>): <description>

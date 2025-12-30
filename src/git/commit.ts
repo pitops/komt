@@ -50,7 +50,7 @@ export async function unstageAllFiles(): Promise<void> {
 export async function stashUnstagedFiles(): Promise<boolean> {
   try {
     // Stash only unstaged changes (keep staged files)
-    const result = await execa('git', ['stash', 'push', '--keep-index', '-u', '-m', 'gita-compose-temp']);
+    const result = await execa('git', ['stash', 'push', '--keep-index', '-u', '-m', 'komt-compose-temp']);
     // Returns true if something was stashed
     return !result.stdout.includes('No local changes to save');
   } catch (error) {

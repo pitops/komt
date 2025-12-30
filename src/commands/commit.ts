@@ -37,7 +37,7 @@ async function runCommit(options: {
   try {
     // Check config
     if (!configExists()) {
-      console.log(chalk.yellow('\nNo configuration found. Let\'s set up gita first.\n'));
+      console.log(chalk.yellow('\nNo configuration found. Let\'s set up komt first.\n'));
       await runFirstTimeSetup();
     }
 
