@@ -30,15 +30,21 @@ function getModel(provider: AIProvider, config: Config) {
       return openai(model, { apiKey });
     case 'gemini':
       return google(model, { apiKey });
-    default:
-      throw new Error(`Unknown provider: ${provider}`);
   }
+
+  // TypeScript will error here if a provider case is missing
+  const _exhaustive: never = provider;
+  throw new Error(`Unknown provider: ${_exhaustive}`);
 }
 
 export async function analyzeSimpleMode(
   diffs: FileDiff[],
   config: Config
 ): Promise<CommitMessage> {
+  if (diffs.length === 0) {
+    throw new Error('No changes to analyze');
+  }
+
   const model = getModel(config.provider, config);
   const prompt = createSimpleModePrompt(diffs);
 
@@ -58,6 +64,10 @@ export async function analyzeComposeMode(
   diffs: FileDiff[],
   config: Config
 ): Promise<CommitGroup[]> {
+  if (diffs.length === 0) {
+    throw new Error('No changes to analyze');
+  }
+
   const model = getModel(config.provider, config);
   const prompt = createComposeModePrompt(diffs);
 
