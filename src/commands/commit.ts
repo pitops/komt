@@ -61,9 +61,10 @@ async function runCommit(options: {
     if (options.compose) {
       // Compose mode has special handling
       if (options.all) {
-        // Compose with -a: include all files, don't stash anything
-        const allFiles = [...status.staged, ...status.unstaged, ...status.untracked];
-        const diffs = await collectDiffs(allFiles, false);
+        // Compose with -a: stage everything first, then collect staged diffs
+        await stageAllChanges();
+        const newStatus = await getGitStatus();
+        const diffs = await collectDiffs(newStatus.staged, true);
 
         if (diffs.length === 0) {
           console.log(chalk.yellow('No analyzable changes found'));
