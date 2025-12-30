@@ -9,7 +9,7 @@ import { runFirstTimeSetup } from '../config/setup.js';
 import { orchestrateSimpleMode, orchestrateComposeMode } from '../grouping/analyzer.js';
 import { previewSimpleCommit, previewComposeCommits, formatCommitMessage } from '../ui/preview.js';
 import { openEditor } from '../ui/editor.js';
-import { showProgress, hideProgress } from '../ui/progress.js';
+import { showProgress } from '../ui/progress.js';
 import type { CommitMessage, CommitGroup } from '../types/ai.js';
 
 export function createCommitCommand(): Command {
@@ -82,7 +82,6 @@ async function runCommit(options: {
       await runSimpleMode(diffs, config, options);
     }
   } catch (error) {
-    hideProgress();
     console.log(chalk.red(`\nError: ${error instanceof Error ? error.message : String(error)}`));
     process.exit(1);
   }
@@ -99,7 +98,6 @@ async function runSimpleMode(
   try {
     // Analyze changes
     const commit = await orchestrateSimpleMode(diffs, config);
-    hideProgress();
 
     // Preview commit
     previewSimpleCommit(commit, diffs.length);
@@ -130,7 +128,6 @@ async function runSimpleMode(
     await createCommit(finalMessage);
     console.log(chalk.green('\n✓ Commit created successfully'));
   } catch (error) {
-    hideProgress();
     throw error;
   }
 }
@@ -146,7 +143,6 @@ async function runComposeMode(
   try {
     // Analyze and group changes
     const commits = await orchestrateComposeMode(diffs, config);
-    hideProgress();
 
     if (commits.length === 0) {
       console.log(chalk.yellow('\nNo commits could be composed from the changes'));
@@ -202,7 +198,6 @@ async function runComposeMode(
 
     console.log(chalk.green('\n✓ All commits processed successfully'));
   } catch (error) {
-    hideProgress();
     throw error;
   }
 }
