@@ -140,5 +140,69 @@ async function runComposeMode(
   config: any,
   options: { edit?: boolean; yes?: boolean }
 ): Promise<void> {
-  console.log(chalk.yellow('\nCompose mode not yet implemented'));
+  // Show progress
+  showProgress('Analyzing changes and composing commits...');
+
+  try {
+    // Analyze and group changes
+    const commits = await orchestrateComposeMode(diffs, config);
+    hideProgress();
+
+    if (commits.length === 0) {
+      console.log(chalk.yellow('\nNo commits could be composed from the changes'));
+      return;
+    }
+
+    // Preview all commits
+    previewComposeCommits(commits);
+
+    // Interactive prompt for each commit
+    for (let i = 0; i < commits.length; i++) {
+      const commit = commits[i];
+      console.log(chalk.cyan(`\n[${i + 1}/${commits.length}] Processing commit: ${commit.type}${commit.scope ? `(${commit.scope})` : ''}: ${commit.title}`));
+
+      // Edit if requested
+      let finalMessage = formatCommitMessage(commit);
+      if (options.edit) {
+        finalMessage = await openEditor(commit, commit.files);
+      }
+
+      // Confirm this commit
+      if (!options.yes) {
+        const { action } = await prompts({
+          type: 'select',
+          name: 'action',
+          message: 'What would you like to do with this commit?',
+          choices: [
+            { title: 'Create commit', value: 'create' },
+            { title: 'Skip this commit', value: 'skip' },
+            { title: 'Cancel all remaining commits', value: 'cancel' },
+          ],
+          initial: 0,
+        });
+
+        if (action === 'cancel') {
+          console.log(chalk.yellow('\nRemaining commits cancelled'));
+          break;
+        }
+
+        if (action === 'skip') {
+          console.log(chalk.dim('Skipped'));
+          continue;
+        }
+      }
+
+      // Stage files for this commit
+      await stageFiles(commit.files);
+
+      // Create commit
+      await createCommit(finalMessage);
+      console.log(chalk.green('✓ Commit created'));
+    }
+
+    console.log(chalk.green('\n✓ All commits processed successfully'));
+  } catch (error) {
+    hideProgress();
+    throw error;
+  }
 }
