@@ -1,16 +1,12 @@
 export interface GitStatus {
   staged: string[];
   unstaged: string[];
-  hasChanges: boolean;
+  untracked: string[];
 }
+
+export type GitState = 'has-staged' | 'has-changes' | 'clean';
 
 export interface FileDiff {
   path: string;
   diff: string;
-}
-
-export interface GitState {
-  isRepo: boolean;
-  inMerge: boolean;
-  isDetached: boolean;
 }
