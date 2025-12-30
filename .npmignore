@@ -1,0 +1,8 @@
+src/
+tests/
+docs/
+*.test.ts
+tsconfig.json
+.git
+.github
+bun.lockb

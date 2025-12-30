@@ -16,6 +16,13 @@
     "compile:windows": "bun build --compile --target=bun-windows-x64 src/index.ts --outfile=dist/gita-windows-x64.exe",
     "compile:all": "bun run compile:macos-arm64 && bun run compile:macos-x64 && bun run compile:linux && bun run compile:windows"
   },
+  "preferGlobal": true,
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
   "keywords": ["git", "commit", "ai", "conventional-commits", "cli"],
   "author": "",
   "license": "MIT",
