@@ -3,7 +3,7 @@ import prompts from 'prompts';
 import { Command } from 'commander';
 import { getGitStatus, checkGitState } from '../git/status.js';
 import { collectDiffs } from '../git/diff.js';
-import { stageFiles, createCommit, stageAllChanges, unstageAllFiles } from '../git/commit.js';
+import { stageFiles, createCommit, stageAllChanges, unstageAllFiles, stashUnstagedFiles, popStash } from '../git/commit.js';
 import { readConfig, configExists } from '../config/manager.js';
 import { runFirstTimeSetup } from '../config/setup.js';
 import { orchestrateSimpleMode, orchestrateComposeMode } from '../grouping/analyzer.js';
@@ -57,39 +57,22 @@ async function runCommit(options: {
       return;
     }
 
-    // In compose mode with -a flag, collect all changes but don't stage yet
-    // In other modes, stage everything if -a flag is used
-    if (options.compose && options.all) {
-      // Compose mode: collect all files but don't stage yet
-      const allFiles = [...status.staged, ...status.unstaged, ...status.untracked];
-      const diffs = await collectDiffs(allFiles, false);
-
-      if (diffs.length === 0) {
-        console.log(chalk.yellow('No analyzable changes found'));
-        return;
-      }
-
-      await runComposeMode(diffs, config, options);
-    } else {
-      // Simple mode or compose without -a: use normal flow
+    // Handle different modes
+    if (options.compose) {
+      // Compose mode has special handling
       if (options.all) {
-        await stageAllChanges();
-        // Re-get status after staging
-        const newStatus = await getGitStatus();
-        const diffs = await collectDiffs(newStatus.staged, true);
+        // Compose with -a: include all files, don't stash anything
+        const allFiles = [...status.staged, ...status.unstaged, ...status.untracked];
+        const diffs = await collectDiffs(allFiles, false);
 
         if (diffs.length === 0) {
           console.log(chalk.yellow('No analyzable changes found'));
           return;
         }
 
-        if (options.compose) {
-          await runComposeMode(diffs, config, options);
-        } else {
-          await runSimpleMode(diffs, config, options);
-        }
+        await runComposeMode(diffs, config, options, false); // false = no stash needed
       } else {
-        // No -a flag: require staged files
+        // Compose without -a: only staged files, stash unstaged
         if (gitState === 'has-changes') {
           console.log(chalk.yellow('No staged changes. Use -a to stage all changes, or stage files manually.'));
           return;
@@ -102,12 +85,28 @@ async function runCommit(options: {
           return;
         }
 
-        if (options.compose) {
-          await runComposeMode(diffs, config, options);
-        } else {
-          await runSimpleMode(diffs, config, options);
-        }
+        // Check if there are unstaged files to stash
+        const hasUnstaged = status.unstaged.length > 0 || status.untracked.length > 0;
+        await runComposeMode(diffs, config, options, hasUnstaged);
       }
+    } else {
+      // Simple mode: standard flow
+      if (options.all) {
+        await stageAllChanges();
+      } else if (gitState === 'has-changes') {
+        console.log(chalk.yellow('No staged changes. Use -a to stage all changes, or stage files manually.'));
+        return;
+      }
+
+      const newStatus = await getGitStatus();
+      const diffs = await collectDiffs(newStatus.staged, true);
+
+      if (diffs.length === 0) {
+        console.log(chalk.yellow('No analyzable changes found'));
+        return;
+      }
+
+      await runSimpleMode(diffs, config, options);
     }
   } catch (error) {
     console.log(chalk.red(`\nError: ${error instanceof Error ? error.message : String(error)}`));
@@ -163,10 +162,13 @@ async function runSimpleMode(
 async function runComposeMode(
   diffs: any[],
   config: any,
-  options: { edit?: boolean; yes?: boolean }
+  options: { edit?: boolean; yes?: boolean },
+  shouldStash: boolean
 ): Promise<void> {
   // Show progress
   showProgress('Analyzing changes and composing commits...');
+
+  let hasStash = false;
 
   try {
     // Analyze and group changes
@@ -179,6 +181,17 @@ async function runComposeMode(
 
     // Preview all commits
     previewComposeCommits(commits);
+
+    // Stash unstaged files if needed (to preserve work in progress)
+    if (shouldStash) {
+      hasStash = await stashUnstagedFiles();
+      if (hasStash) {
+        console.log(chalk.dim('(Stashed unstaged files temporarily)'));
+      }
+    }
+
+    // Unstage all files before we start creating individual commits
+    await unstageAllFiles();
 
     // Interactive prompt for each commit
     for (let i = 0; i < commits.length; i++) {
@@ -216,17 +229,34 @@ async function runComposeMode(
         }
       }
 
-      // Unstage all files first, then stage only this commit's files
-      await unstageAllFiles();
+      // Stage only this commit's files
       await stageFiles(commit.files);
 
       // Create commit
       await createCommit(finalMessage);
       console.log(chalk.green('✓ Commit created'));
+
+      // Unstage any remaining files for the next iteration
+      await unstageAllFiles();
     }
 
     console.log(chalk.green('\n✓ All commits processed successfully'));
+
+    // Restore stashed files if we stashed any
+    if (hasStash) {
+      await popStash();
+      console.log(chalk.dim('(Restored unstaged files)'));
+    }
   } catch (error) {
+    // Try to restore stash even if there was an error
+    if (hasStash) {
+      try {
+        await popStash();
+        console.log(chalk.dim('(Restored unstaged files)'));
+      } catch (stashError) {
+        console.log(chalk.yellow('\nWarning: Failed to restore stashed files. Run "git stash pop" manually.'));
+      }
+    }
     throw error;
   }
 }

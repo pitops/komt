@@ -46,3 +46,22 @@ export async function unstageAllFiles(): Promise<void> {
     throw new Error(`Failed to unstage files: ${error}`);
   }
 }
+
+export async function stashUnstagedFiles(): Promise<boolean> {
+  try {
+    // Stash only unstaged changes (keep staged files)
+    const result = await execa('git', ['stash', 'push', '--keep-index', '-u', '-m', 'gita-compose-temp']);
+    // Returns true if something was stashed
+    return !result.stdout.includes('No local changes to save');
+  } catch (error) {
+    throw new Error(`Failed to stash unstaged files: ${error}`);
+  }
+}
+
+export async function popStash(): Promise<void> {
+  try {
+    await execa('git', ['stash', 'pop']);
+  } catch (error) {
+    throw new Error(`Failed to restore stash: ${error}`);
+  }
+}
