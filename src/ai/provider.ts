@@ -80,7 +80,7 @@ export async function analyzeComposeMode(
       schema: composeAnalysisSchema,
       prompt,
     });
-    return object;
+    return object.commits;
   });
 
   return result;

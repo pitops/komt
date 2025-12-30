@@ -56,14 +56,16 @@ Rules:
 - Simple title only for simple changes
 - Group related changes together (e.g., feature + tests in same commit if tightly coupled)
 
-Return JSON array:
-[{
-  "type": "feat|fix|docs|style|refactor|test|chore",
-  "scope": "optional-scope-or-null",
-  "title": "description",
-  "body": "optional detailed description",
-  "files": ["path/to/file1.ts", "path/to/file2.ts"]
-}]
+Return JSON object with commits array:
+{
+  "commits": [{
+    "type": "feat|fix|docs|style|refactor|test|chore",
+    "scope": "optional-scope-or-null",
+    "title": "description",
+    "body": "optional detailed description",
+    "files": ["path/to/file1.ts", "path/to/file2.ts"]
+  }]
+}
 
 Guidelines:
 - Keep titles under 50 characters

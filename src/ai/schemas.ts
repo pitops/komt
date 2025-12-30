@@ -15,4 +15,6 @@ export const commitGroupSchema = commitMessageSchema.extend({
 
 export const simpleAnalysisSchema = commitMessageSchema;
 
-export const composeAnalysisSchema = z.array(commitGroupSchema);
+export const composeAnalysisSchema = z.object({
+  commits: z.array(commitGroupSchema),
+});
