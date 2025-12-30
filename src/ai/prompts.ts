@@ -2,6 +2,10 @@ import type { FileDiff } from '../types/index.js';
 import { formatDiffsForAI } from '../git/diff.js';
 
 export function createSimpleModePrompt(diffs: FileDiff[]): string {
+  if (diffs.length === 0) {
+    throw new Error('Cannot create commit prompt: no diffs provided');
+  }
+
   const diffsText = formatDiffsForAI(diffs);
 
   return `You are analyzing git changes to create ONE conventional commit message.
@@ -32,6 +36,10 @@ Rules:
 }
 
 export function createComposeModePrompt(diffs: FileDiff[]): string {
+  if (diffs.length === 0) {
+    throw new Error('Cannot create commit prompt: no diffs provided');
+  }
+
   const diffsText = formatDiffsForAI(diffs);
 
   return `You are analyzing git changes to create multiple logical commits following Conventional Commits.
