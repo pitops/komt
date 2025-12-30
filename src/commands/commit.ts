@@ -1,0 +1,144 @@
+import chalk from 'chalk';
+import prompts from 'prompts';
+import { Command } from 'commander';
+import { getGitStatus, checkGitState } from '../git/status.js';
+import { collectDiffs } from '../git/diff.js';
+import { stageFiles, createCommit, stageAllChanges } from '../git/commit.js';
+import { readConfig, configExists } from '../config/manager.js';
+import { runFirstTimeSetup } from '../config/setup.js';
+import { orchestrateSimpleMode, orchestrateComposeMode } from '../grouping/analyzer.js';
+import { previewSimpleCommit, previewComposeCommits, formatCommitMessage } from '../ui/preview.js';
+import { openEditor } from '../ui/editor.js';
+import { showProgress, hideProgress } from '../ui/progress.js';
+import type { CommitMessage, CommitGroup } from '../types/ai.js';
+
+export function createCommitCommand(): Command {
+  const cmd = new Command('commit');
+  cmd.description('Generate AI-powered commit messages');
+
+  cmd.option('-c, --compose', 'Compose mode: split changes into multiple commits');
+  cmd.option('-e, --edit', 'Open editor to modify commit message');
+  cmd.option('-a, --all', 'Stage all changes before committing');
+  cmd.option('-y, --yes', 'Skip confirmation prompt');
+
+  cmd.action(async (options) => {
+    await runCommit(options);
+  });
+
+  return cmd;
+}
+
+async function runCommit(options: {
+  compose?: boolean;
+  edit?: boolean;
+  all?: boolean;
+  yes?: boolean;
+}): Promise<void> {
+  try {
+    // Check config
+    if (!configExists()) {
+      console.log(chalk.yellow('\nNo configuration found. Let\'s set up gita first.\n'));
+      await runFirstTimeSetup();
+    }
+
+    const config = readConfig();
+    if (!config) {
+      console.log(chalk.red('Failed to read configuration'));
+      process.exit(1);
+    }
+
+    // Stage all if requested
+    if (options.all) {
+      await stageAllChanges();
+    }
+
+    // Get git status
+    const status = await getGitStatus();
+    const gitState = checkGitState(status);
+
+    // Check if there are changes to commit
+    if (gitState === 'clean') {
+      console.log(chalk.yellow('No changes to commit'));
+      return;
+    }
+
+    if (gitState === 'has-changes') {
+      console.log(chalk.yellow('No staged changes. Use -a to stage all changes, or stage files manually.'));
+      return;
+    }
+
+    // Collect diffs for staged files
+    const diffs = await collectDiffs(status.staged, true);
+
+    if (diffs.length === 0) {
+      console.log(chalk.yellow('No analyzable changes found (binary files or sensitive files were excluded)'));
+      return;
+    }
+
+    // Run appropriate mode
+    if (options.compose) {
+      await runComposeMode(diffs, config, options);
+    } else {
+      await runSimpleMode(diffs, config, options);
+    }
+  } catch (error) {
+    hideProgress();
+    console.log(chalk.red(`\nError: ${error instanceof Error ? error.message : String(error)}`));
+    process.exit(1);
+  }
+}
+
+async function runSimpleMode(
+  diffs: any[],
+  config: any,
+  options: { edit?: boolean; yes?: boolean }
+): Promise<void> {
+  // Show progress
+  showProgress('Analyzing changes...');
+
+  try {
+    // Analyze changes
+    const commit = await orchestrateSimpleMode(diffs, config);
+    hideProgress();
+
+    // Preview commit
+    previewSimpleCommit(commit, diffs.length);
+
+    // Edit if requested
+    let finalMessage = formatCommitMessage(commit);
+    if (options.edit) {
+      const files = diffs.map((d) => d.path);
+      finalMessage = await openEditor(commit, files);
+    }
+
+    // Confirm
+    if (!options.yes) {
+      const { confirmed } = await prompts({
+        type: 'confirm',
+        name: 'confirmed',
+        message: 'Create this commit?',
+        initial: true,
+      });
+
+      if (!confirmed) {
+        console.log(chalk.yellow('\nCommit cancelled'));
+        return;
+      }
+    }
+
+    // Create commit
+    await createCommit(finalMessage);
+    console.log(chalk.green('\n✓ Commit created successfully'));
+  } catch (error) {
+    hideProgress();
+    throw error;
+  }
+}
+
+async function runComposeMode(
+  diffs: any[],
+  config: any,
+  options: { edit?: boolean; yes?: boolean }
+): Promise<void> {
+  console.log(chalk.yellow('\nCompose mode not yet implemented'));
+}
