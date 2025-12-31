@@ -4,12 +4,14 @@
   "description": "AI-powered git commit message generator",
   "type": "module",
   "bin": {
-    "komt": "./dist/index.js"
+    "komt": "dist/index.js"
   },
   "scripts": {
     "dev": "bun run src/index.ts",
     "build": "bun build src/index.ts --outdir dist --target node",
     "test": "bun test",
+    "prepublishOnly": "bun run build",
+    "prepare": "bun run build",
     "compile:macos-arm64": "bun build --compile --target=bun-darwin-arm64 src/index.ts --outfile=dist/komt-macos-arm64",
     "compile:macos-x64": "bun build --compile --target=bun-darwin-x64 src/index.ts --outfile=dist/komt-macos-x64",
     "compile:linux": "bun build --compile --target=bun-linux-x64 src/index.ts --outfile=dist/komt-linux-x64",
@@ -23,9 +25,28 @@
   "engines": {
     "node": ">=18"
   },
-  "keywords": ["git", "commit", "ai", "conventional-commits", "cli"],
-  "author": "",
+  "keywords": [
+    "git",
+    "commit",
+    "ai",
+    "conventional-commits",
+    "cli",
+    "git-commit",
+    "commit-message",
+    "claude",
+    "openai",
+    "gemini"
+  ],
+  "author": "Petros Kyriakou",
   "license": "MIT",
+  "homepage": "https://github.com/pitops/komt#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pitops/komt.git"
+  },
+  "bugs": {
+    "url": "https://github.com/pitops/komt/issues"
+  },
   "dependencies": {
     "@ai-sdk/anthropic": "^3.0.1",
     "@ai-sdk/google": "^3.0.1",
